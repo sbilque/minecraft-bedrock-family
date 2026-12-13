@@ -10,6 +10,8 @@ L’aide suit la langue du terminal. Pour la choisir : `bedrock-family --languag
 
 Les joueurs utilisent Minecraft Bedrock sur iOS ou Windows 10/11, sur le même réseau local. Le Mac et Docker restent allumés.
 
+Pour une partie habituelle, utilisez `session` : la fin est programmée et le monde est sauvegardé. `server stop` arrête sans sauvegarder.
+
 ## Commencer et finir une partie
 
 | Je veux… | Je saisis… |

@@ -10,6 +10,8 @@ Help follows the terminal language. To select one: `bedrock-family --language en
 
 Players use Minecraft Bedrock on iOS or Windows 10/11, on the same local network. Keep the Mac and Docker running.
 
+For an everyday game, use `session`: it schedules the end and backs up the world. `server stop` stops without backing up.
+
 ## Start and finish a game
 
 | I want to… | I type… |

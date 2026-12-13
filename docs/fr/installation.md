@@ -33,30 +33,32 @@ docker compose version
 
 Le paquet n'est pas encore publié sur PyPI ; installez donc le CLI à partir des sources du [dépôt GitHub](https://github.com/sbilque/minecraft-bedrock-family). Sur la page du dépôt, choisissez **Code > Download ZIP**, puis décompressez l'archive. Dans Terminal, placez-vous dans le dossier extrait (par exemple `cd ~/Downloads/minecraft-bedrock-family-main` ; le nom peut varier selon la branche téléchargée). Choisissez ensuite uv ou pip.
 
-**Avec uv**
+**Méthode recommandée : uv**
 
-`uv` installe les applications CLI dans son propre environnement d'outils ; une installation à partir des sources nécessite donc d'abord un petit environnement isolé. Exécutez ces commandes depuis le dossier des sources :
+Depuis le dossier des sources, installez le CLI avec `uv`. Il gère son environnement isolé ; vous n'aurez pas à l'activer dans les prochains terminaux :
 
 ```sh
-uv venv
-source .venv/bin/activate
-uv pip install .
+uv tool install .
 ```
 
-`uv pip install .` installe le projet depuis ce dossier. Puis initialisez le dossier qui contiendra le monde, les réglages et les sauvegardes :
+Puis initialisez le dossier qui contiendra le monde, les réglages et les sauvegardes :
 
 ```sh
 bedrock-family init ~/MinecraftFamille
 cd ~/MinecraftFamille
 ```
 
-**Avec pip**
+**Alternative : pip**
 
-Utilisez un interpréteur Python de version 3.9 ou plus récente. Un fichier `pyproject.toml` dans le dossier des sources décrit le projet et son point d'entrée :
+Pour installer avec pip sans modifier l'environnement Python du Mac, créez un environnement virtuel depuis le dossier des sources, puis installez le projet dedans :
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
 python3 -m pip install .
 ```
+
+Gardez ce terminal ouvert pour utiliser le CLI. Dans chaque nouveau terminal, réactivez l'environnement avec `source /chemin/vers/les-sources/.venv/bin/activate`.
 
 Pour garder le CLI à jour avec le dossier des sources (par exemple après avoir récupéré de nouvelles versions), installez-le en version modifiable :
 
@@ -64,9 +66,9 @@ Pour garder le CLI à jour avec le dossier des sources (par exemple après avoir
 python3 -m pip install --editable .
 ```
 
-L'installation avec uv comme avec pip enregistrent la même commande `bedrock-family`. Depuis le même terminal, utilisez `bedrock-family` pour chaque commande.
+Les deux méthodes enregistrent la même commande `bedrock-family`. Avec pip, activez l'environnement virtuel avant de saisir les commandes.
 
-Quand le paquet publié sera disponible sur PyPI, vous pourrez aussi l'installer comme outil uv :
+Quand le paquet sera publié sur PyPI, vous pourrez aussi l'installer comme outil uv :
 
 ```sh
 uv tool install minecraft-bedrock-family
@@ -125,12 +127,20 @@ Vérifiez les noms avant `sync`. L'activation de la liste peut couper la partie 
 
 ## 6. Lancer la prochaine partie
 
+Pour une première partie, choisissez une durée : elle évite de devoir calculer une heure de fin.
+
+```sh
+bedrock-family session start --duration 2h30m
+```
+
+Pour les parties suivantes, vous pouvez enregistrer une heure habituelle :
+
 ```sh
 bedrock-family session default set 20:30
 bedrock-family session start
 ```
 
-La première ligne mémorise l'heure de fin. La seconde démarre la partie d'aujourd'hui. Après les rappels, le serveur s'arrête, sauvegarde et reste éteint.
+La première commande mémorise l'heure ; la seconde démarre la partie du jour. Choisissez une heure encore à venir. Après les rappels, le serveur s'arrête, sauvegarde et reste éteint.
 
 Gardez le Mac éveillé et Docker ouvert. Vous pouvez fermer Terminal, mais pas votre session macOS. Après un redémarrage, vérifiez le serveur et programmez à nouveau la fin de partie.
 
@@ -141,8 +151,7 @@ Pour arrêter maintenant et sauvegarder : `bedrock-family session stop`.
 Pour supprimer le CLI, désinstallez le paquet utilisé pour l'installer :
 
 - Installation avec un outil uv : `uv tool uninstall minecraft-bedrock-family`
-- Installation avec pip : `python3 -m pip uninstall minecraft-bedrock-family`
-- Installation avec un venv de source (`uv venv` + `uv pip install .`) : lancez `uv pip uninstall minecraft-bedrock-family`, ou supprimez le dossier `.venv` dans le dossier des sources.
+- Installation avec pip : activez d'abord l'environnement virtuel, puis lancez `python3 -m pip uninstall minecraft-bedrock-family`. Vous pouvez aussi supprimer le dossier `.venv` dans le dossier des sources.
 
 La désinstallation du CLI ne supprime pas le dossier serveur créé avec `bedrock-family init` (`~/MinecraftFamille` ou similaire). Le monde, les réglages et les sauvegardes continuent d'y rester. Pour les supprimer aussi, supprimez ce dossier vous-même.
 

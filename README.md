@@ -16,19 +16,18 @@ Cheats are enabled too. This disables world achievements; turning cheats off lat
 
 Install Docker Desktop, Python and uv on the Mac, then follow the [installation tutorial](docs/en/installation.md). It walks through each step without requiring Git or Docker knowledge.
 
-Already set up the Mac? Install the CLI, create a server folder and start a game:
+Already set up the Mac and downloaded the source? From the source folder, install the CLI, create a server folder and start a first 2.5-hour game:
 
 ```sh
-uv venv
-source .venv/bin/activate
-uv pip install .
+cd ~/Downloads/minecraft-bedrock-family-main
+uv tool install .
 bedrock-family init ~/MinecraftFamily
 cd ~/MinecraftFamily
 bedrock-family setup
-bedrock-family session start
+bedrock-family session start --duration 2h30m
 ```
 
-The server starts. Before the finishing time, players receive reminders. The server then stops, backs up the world and stays off.
+Replace the first path with the folder where you extracted the source. `setup` asks you to accept the Minecraft terms and selects the network address. After 2.5 hours, players receive reminders, the server stops and the world is backed up. See the [guide](docs/en/guide.md) to save a usual finishing time.
 
 ## Choose a finishing time
 
@@ -57,6 +56,8 @@ Reminders arrive 15 minutes, 5 minutes, 1 minute and 30 seconds before the end. 
 | Make a backup | `bedrock-family backup create` |
 | Open the backups | `bedrock-family open backups` |
 | Show help | `bedrock-family --help` |
+
+For everyday games, use `session start` and `session stop`: the end is scheduled and stopping creates a backup. `server start` and `server stop` control the server directly; `server stop` does not create a backup.
 
 ## Before the first game
 

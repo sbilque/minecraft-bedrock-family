@@ -33,30 +33,32 @@ docker compose version
 
 The package is not on PyPI yet, so install the CLI from the [GitHub repository](https://github.com/sbilque/minecraft-bedrock-family). On the repository page, choose **Code > Download ZIP**, then extract the archive. In Terminal, change to the extracted folder (for example, `cd ~/Downloads/minecraft-bedrock-family-main`; the folder name may vary with the downloaded branch). Then choose uv or pip.
 
-**With uv**
+**Recommended: uv**
 
-`uv` installs CLI apps into its own tool environment, so a source install needs a small isolated environment first. Run these commands from the source folder:
+From the source folder, install the CLI with `uv`. It manages its isolated environment, so you will not need to activate it in future terminals:
 
 ```sh
-uv venv
-source .venv/bin/activate
-uv pip install .
+uv tool install .
 ```
 
-`uv pip install .` installs the project from this folder. After that, initialize the folder that will hold the world, settings and backups:
+Then initialize the folder that will hold the world, settings and backups:
 
 ```sh
 bedrock-family init ~/MinecraftFamily
 cd ~/MinecraftFamily
 ```
 
-**With pip**
+**Alternative: pip**
 
-Use a Python interpreter that is 3.9 or newer. A `pyproject.toml` file in the source folder describes the project and its entry point:
+To install with pip without changing the Mac's Python environment, create a virtual environment in the source folder, then install the project into it:
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
 python3 -m pip install .
 ```
+
+Keep this terminal open to use the CLI. In each new terminal, activate the environment again with `source /path/to/source/.venv/bin/activate`.
 
 To keep the CLI in sync with the source folder (for example, after you fetch new changes), install it editable instead:
 
@@ -64,9 +66,9 @@ To keep the CLI in sync with the source folder (for example, after you fetch new
 python3 -m pip install --editable .
 ```
 
-Both the uv and the pip installs register the same `bedrock-family` command. From the same terminal, use `bedrock-family` for every command.
+Both methods register the same `bedrock-family` command. With pip, activate the virtual environment before entering commands.
 
-When the published package is released on PyPI, you can also install it as a uv tool:
+When the package is published on PyPI, you can also install it as a uv tool:
 
 ```sh
 uv tool install minecraft-bedrock-family
@@ -125,12 +127,20 @@ Check the names before `sync`. Enabling the list can interrupt play; enrolled pl
 
 ## 6. Start the next game
 
+For a first game, choose a duration; this avoids having to calculate an end time.
+
+```sh
+bedrock-family session start --duration 2h30m
+```
+
+For future games, you can save a usual end time:
+
 ```sh
 bedrock-family session default set 20:30
 bedrock-family session start
 ```
 
-The first line saves the finishing time. The second starts today's game. After reminders, the server stops, backs up and stays off.
+The first command saves the time; the second starts today's game. Choose a time that is still in the future. After reminders, the server stops, backs up and stays off.
 
 Keep the Mac awake and Docker open. You may close Terminal, not your macOS login session. After a Mac restart, check the server and schedule a new finishing time.
 
@@ -141,8 +151,7 @@ To stop now and back up: `bedrock-family session stop`.
 To remove the CLI, uninstall the package you used to install it:
 
 - Install with a uv tool: `uv tool uninstall minecraft-bedrock-family`
-- Install with pip: `python3 -m pip uninstall minecraft-bedrock-family`
-- Install with a source venv (`uv venv` + `uv pip install .`): run `uv pip uninstall minecraft-bedrock-family`, or delete the `.venv` folder in the source folder.
+- Install with pip: activate the virtual environment first, then run `python3 -m pip uninstall minecraft-bedrock-family`. You can also delete the `.venv` folder in the source folder.
 
 Uninstalling the CLI does not remove the server folder you created with `bedrock-family init` (`~/MinecraftFamily` or similar). The world, settings and backups stay there. To remove them too, delete that folder yourself.
 

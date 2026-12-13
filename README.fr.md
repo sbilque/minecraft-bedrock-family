@@ -16,19 +16,18 @@ La triche est aussi activée. Elle désactive les succès du monde ; la désacti
 
 Installez Docker Desktop, Python et uv sur le Mac, puis suivez le [tutoriel d’installation](docs/fr/installation.md). Il explique chaque étape, sans demander de connaître Git ou Docker.
 
-Vous avez déjà préparé le Mac ? Installez le CLI, créez un dossier de serveur, puis démarrez une partie :
+Vous avez déjà préparé le Mac et téléchargé les sources ? Depuis le dossier des sources, installez le CLI, créez un dossier serveur, puis démarrez une première partie de 2 h 30 :
 
 ```sh
-uv venv
-source .venv/bin/activate
-uv pip install .
+cd ~/Downloads/minecraft-bedrock-family-main
+uv tool install .
 bedrock-family init ~/MinecraftFamille
 cd ~/MinecraftFamille
 bedrock-family setup
-bedrock-family session start
+bedrock-family session start --duration 2h30m
 ```
 
-Le serveur démarre. À l’heure prévue, les joueurs sont prévenus, le serveur s’arrête et le monde est sauvegardé. Le serveur reste ensuite éteint.
+Remplacez le chemin de la première ligne par le dossier où vous avez décompressé les sources. `setup` demande de confirmer les conditions Minecraft et choisit l’adresse réseau. À la fin des 2 h 30, les joueurs sont prévenus, le serveur s’arrête et le monde est sauvegardé. Pour enregistrer une heure de fin habituelle, consultez le [guide](docs/fr/guide.md).
 
 ## Choisir l’heure de fin
 
@@ -57,6 +56,8 @@ Les rappels arrivent 15 minutes, 5 minutes, 1 minute et 30 secondes avant la fin
 | Faire une sauvegarde | `bedrock-family backup create` |
 | Ouvrir les sauvegardes | `bedrock-family open backups` |
 | Afficher l’aide | `bedrock-family --help` |
+
+Pour les parties ordinaires, utilisez `session start` et `session stop` : la fin est programmée et l’arrêt sauvegarde le monde. `server start` et `server stop` contrôlent directement le serveur ; `server stop` ne crée pas de sauvegarde.
 
 ## Avant la première partie
 

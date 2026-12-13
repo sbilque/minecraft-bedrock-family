@@ -8,6 +8,8 @@ Le Mac garde le monde. Les joueurs utilisent Minecraft Bedrock sur iOS ou Window
 
 ## Démarrer et choisir l’heure de fin
 
+Pour une partie ordinaire, utilisez les commandes `session` : elles programment la fin et sauvegardent le monde à l’arrêt. Évitez `server stop` pour terminer une soirée : cette commande arrête le serveur sans sauvegarde automatique.
+
 ```sh
 bedrock-family session start
 ```
@@ -18,7 +20,7 @@ Le serveur démarre avec l’heure habituelle. Pour choisir cette heure une fois
 bedrock-family session default set 20:30
 ```
 
-Sans personnalisation, c’est 19 h. Pour une exception aujourd’hui :
+Sans personnalisation, c’est 19 h. Une heure déjà passée est refusée : choisissez une heure future avec `--until`, ou une durée facile à retenir :
 
 ```sh
 bedrock-family session start --until 21:00
@@ -72,6 +74,8 @@ Si un serveur tourne déjà, le CLI demande confirmation avant de le redémarrer
 Changer l’heure habituelle ne déplace pas une partie déjà programmée. Pour la déplacer : annulez, puis lancez une nouvelle programmation.
 
 Gardez le Mac éveillé et Docker ouvert. Terminal peut être fermé, pas votre session macOS. Après redémarrage, le serveur peut repartir sans heure de fin : vérifiez et reprogrammez. Une panne peut empêcher les rappels ou la sauvegarde.
+
+`server start` démarre sans programmer de fin ; `server stop` arrête sans sauvegarder. Ces commandes directes sont surtout utiles pour l’entretien. Pour une partie familiale, préférez `session start`, `session status` et `session stop`.
 
 ## Changer les règles du jeu
 
@@ -153,6 +157,8 @@ bedrock-family backup restore "backups/nom-de-la-sauvegarde.tar.gz" --confirm
 Le monde actuel est conservé à part. Vos réglages et autorisations actuels restent en place. Vérifiez les constructions avant d’effacer le dossier conservé.
 
 ## Modifier la liste des joueurs à la main
+
+Cette procédure est avancée. Pour ajouter ou retirer un joueur, préférez les commandes `access` décrites plus haut ; elles évitent de modifier manuellement le fichier JSON.
 
 Avant d’arrêter le serveur, notez les noms et numéros des comptes avec `bedrock-family players xuids`. Si un numéro manque, demandez au joueur de quitter puis de revenir, et relisez les messages. Ce numéro est appelé XUID.
 

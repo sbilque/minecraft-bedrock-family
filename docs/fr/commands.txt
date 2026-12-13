@@ -1,9 +1,7 @@
 MINECRAFT EN FAMILLE
 
 Installation du CLI :
-  uv venv
-  source .venv/bin/activate
-  uv pip install .
+  uv tool install .
   bedrock-family init ~/MinecraftFamille
   cd ~/MinecraftFamille
   bedrock-family setup --accept-eula
@@ -15,9 +13,9 @@ Toutes les commandes suivantes s'exécutent depuis le dossier serveur.
 
 SERVEUR ET PARTIES
   bedrock-family server start
-    Démarrer le serveur sans programmer d'arrêt.
+    Démarrer sans programmer d'arrêt; l'entretien seulement.
   bedrock-family session start
-    Démarrer et programmer la fin à l'heure habituelle.
+    Partie recommandée : programmer la fin et la sauvegarde automatique.
   bedrock-family session start --until 21:00
     Choisir une heure de fin pour cette partie seulement.
   bedrock-family session status
@@ -25,11 +23,11 @@ SERVEUR ET PARTIES
   bedrock-family session cancel
     Annuler l'heure sans arrêter le serveur.
   bedrock-family session stop
-    Arrêter maintenant, sauvegarder et rester éteint.
+    Arrêter maintenant, sauvegarder le monde et le laisser éteint.
   bedrock-family session logs
     Lire les messages de fermeture et de sauvegarde.
   bedrock-family server stop
-    Arrêter sans sauvegarde automatique.
+    Arrêter sans sauvegarde automatique; préférer session stop.
   bedrock-family server restart
     Redémarrer en gardant les fichiers du monde.
   bedrock-family server down

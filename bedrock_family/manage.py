@@ -49,6 +49,14 @@ STEPS = [
     (30, "30_seconds"),
 ]
 ACTIVE = ("starting", "scheduled", "stopping")
+SESSION_STATUS_MESSAGES = {
+    "starting": "session_state_starting",
+    "scheduled": "session_state_scheduled",
+    "stopping": "session_state_stopping",
+    "stopped": "session_state_stopped",
+    "cancelled": "session_state_cancelled",
+    "failed": "session_state_failed",
+}
 PUBLIC_ACTIONS = (
     "help",
     "setup",
@@ -735,6 +743,71 @@ def diagnostic():
             say("check_docker_desktop_and_run_bedrock_family_doctor")
     except Exception as exc:
         say("messages_unavailable_error", error=exc)
+
+
+def doctor():
+    """Check local prerequisites and give a next step for any failure."""
+    checks = (
+        (
+            "docker_cli_check",
+            ["docker", "--version"],
+            "install_and_open_docker_desktop",
+            True,
+        ),
+        (
+            "docker_engine_check",
+            ["docker", "info"],
+            "open_docker_desktop_and_retry",
+            False,
+        ),
+        (
+            "docker_compose_check",
+            ["docker", "compose", "version"],
+            "install_or_update_docker_desktop",
+            True,
+        ),
+        (
+            "python_check",
+            ["python3", "--version"],
+            "install_python_3",
+            True,
+        ),
+    )
+    say("doctor_heading")
+    passed = 0
+    failed = 0
+    for label, command, action, include_output in checks:
+        try:
+            result = raw(command, False, timeout=15)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            success = False
+            detail = str(exc)
+        else:
+            success = result.returncode == 0
+            detail = (result.stdout + result.stderr).strip().splitlines()
+            detail = detail[0] if detail else ""
+        if success:
+            passed += 1
+            say(
+                "doctor_check_result",
+                check=tr(label),
+                result=tr("check_passed"),
+            )
+            if include_output and detail:
+                say("doctor_check_detail", detail=detail)
+        else:
+            failed += 1
+            say(
+                "doctor_check_result",
+                check=tr(label),
+                result=tr("check_needs_attention"),
+            )
+            if detail:
+                say("doctor_check_detail", detail=detail)
+            say(action)
+    say("doctor_summary", passed=passed, failed=failed)
+    if failed:
+        raise RuntimeError(tr("doctor_found_issues"))
 
 
 def running():
@@ -1535,11 +1608,21 @@ def main():
         return
     if action == "session-status":
         s = state()
-        say("status_status", status=tr(s.get("status", "no_status")))
-        say(
-            "scheduled_shutdown_deadline",
-            deadline=tr(s.get("deadline", "no_deadline")),
+        status = s.get("status")
+        status_message = SESSION_STATUS_MESSAGES.get(
+            status, "session_state_unknown"
         )
+        say("status_status", status=tr(status_message))
+        if status in ("starting", "scheduled", "stopping") and s.get(
+            "deadline"
+        ):
+            try:
+                target = dt.datetime.fromisoformat(s["deadline"])
+            except ValueError:
+                deadline_text = s["deadline"]
+            else:
+                deadline_text = target.astimezone().strftime("%Y-%m-%d %H:%M")
+            say("scheduled_shutdown_deadline", deadline=deadline_text)
         if s.get("status") in ("starting", "scheduled") and not alive(
             s.get("pid")
         ):
@@ -1606,22 +1689,7 @@ def main():
             say(str(p.relative_to(ROOT)))
         return
     if action == "doctor":
-        for cmd in (
-            ["docker", "context", "ls"],
-            ["docker", "info"],
-            ["docker", "compose", "version"],
-            ["python3", "--version"],
-        ):
-            try:
-                p = raw(cmd, False, timeout=15)
-                say(p.stdout + p.stderr)
-            except Exception as exc:
-                say(str(exc))
-        say(
-            str(
-                {k: v for k, v in os.environ.items() if k.startswith("DOCKER_")}
-            )
-        )
+        doctor()
         return
     if action == "docker-start":
         docker_start()
@@ -1973,6 +2041,7 @@ if __name__ == "__main__":
         if len(sys.argv) > 1 and sys.argv[1] not in (
             "setup",
             "help",
+            "doctor",
             "session-default",
             "session-default-show",
             "session-default-reset",

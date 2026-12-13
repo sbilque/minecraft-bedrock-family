@@ -1,9 +1,7 @@
 MINECRAFT BEDROCK FAMILY
 
 Install the CLI:
-  uv venv
-  source .venv/bin/activate
-  uv pip install .
+  uv tool install .
   bedrock-family init ~/MinecraftFamily
   cd ~/MinecraftFamily
   bedrock-family setup --accept-eula
@@ -15,9 +13,9 @@ Run the commands below from the server folder.
 
 SERVER AND GAMES
   bedrock-family server start
-    Start without scheduling a stop.
+    Start without scheduling an end; mainly for maintenance.
   bedrock-family session start
-    Start and schedule the usual finishing time.
+    Recommended game: schedule the end and automatic backup.
   bedrock-family session start --until 21:00
     Choose a finishing time for this game only.
   bedrock-family session status
@@ -25,11 +23,11 @@ SERVER AND GAMES
   bedrock-family session cancel
     Cancel the timer without stopping.
   bedrock-family session stop
-    Stop now, back up and leave the server off.
+    Stop now, back up the world and leave it off.
   bedrock-family session logs
     Read shutdown and backup messages.
   bedrock-family server stop
-    Stop without an automatic backup.
+    Stop without an automatic backup; prefer session stop.
   bedrock-family server restart
     Restart while keeping world files.
   bedrock-family server down

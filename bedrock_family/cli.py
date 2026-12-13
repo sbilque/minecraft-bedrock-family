@@ -87,28 +87,56 @@ def build_parser(language=None):
     commands.add_parser("check", help=tr("validate_the_server_configuration"))
 
     server = commands.add_parser(
-        "server", help=tr("start_stop_or_inspect_the_server")
+        "server", help=tr("direct_server_controls_help")
     )
     server_commands = server.add_subparsers(
         dest="server_command", required=True
     )
-    for name in ("start", "stop", "restart", "down", "status"):
-        server_commands.add_parser(name)
-    logs = server_commands.add_parser("logs")
-    logs.add_argument("--once", action="store_true")
-    logs.add_argument("--tail", type=int, default=100)
-    console = server_commands.add_parser("console")
+    for name, message in (
+        ("start", "start_server_directly_help"),
+        ("stop", "stop_server_without_backup_help"),
+        ("restart", "restart_server_help"),
+        ("down", "remove_server_container_help"),
+        ("status", "show_server_status_help"),
+    ):
+        server_commands.add_parser(
+            name, help=tr(message), description=tr(message)
+        )
+    logs = server_commands.add_parser(
+        "logs", help=tr("read_server_logs_help")
+    )
+    logs.add_argument(
+        "--once", action="store_true", help=tr("show_logs_once_help")
+    )
+    logs.add_argument(
+        "--tail", type=int, default=100, help=tr("server_log_tail_help")
+    )
+    console = server_commands.add_parser(
+        "console", help=tr("send_server_console_command_help")
+    )
     console.add_argument("command", nargs=argparse.REMAINDER)
 
     world = commands.add_parser(
         "world", help=tr("list_choose_or_create_a_world")
     )
     world_commands = world.add_subparsers(dest="world_command", required=True)
-    world_commands.add_parser("list")
-    use_world = world_commands.add_parser("use")
-    use_world.add_argument("name")
-    create_world = world_commands.add_parser("create")
-    create_world.add_argument("name")
+    world_commands.add_parser("list", help=tr("list_worlds_help"))
+    use_world = world_commands.add_parser(
+        "use",
+        help=tr("use_world_help"),
+        description=tr("use_world_description"),
+    )
+    use_world.add_argument(
+        "name", metavar="NAME", help=tr("world_name_help")
+    )
+    create_world = world_commands.add_parser(
+        "create",
+        help=tr("create_world_help"),
+        description=tr("create_world_description"),
+    )
+    create_world.add_argument(
+        "name", metavar="NAME", help=tr("world_name_help")
+    )
     create_world.add_argument(
         "--yes",
         action="store_true",
@@ -116,12 +144,14 @@ def build_parser(language=None):
     )
 
     session = commands.add_parser(
-        "session", help=tr("schedule_the_end_of_a_game")
+        "session", help=tr("timed_family_game_help")
     )
     session_commands = session.add_subparsers(
         dest="session_command", required=True
     )
-    start_session = session_commands.add_parser("start")
+    start_session = session_commands.add_parser(
+        "start", help=tr("start_timed_game_help")
+    )
     start_session.add_argument(
         "--until", metavar="HH:MM", help=tr("end_time_for_this_game_only")
     )
@@ -130,16 +160,24 @@ def build_parser(language=None):
         metavar="DURATION",
         help=tr("run_the_server_for_this_duration_r_use_hours_or_minutes_ex_1h30m"),
     )
-    for name in ("status", "cancel", "stop", "logs"):
-        session_commands.add_parser(name)
-    defaults = session_commands.add_parser("default")
+    session_commands.add_parser("status", help=tr("check_session_help"))
+    session_commands.add_parser("cancel", help=tr("cancel_session_help"))
+    session_commands.add_parser("stop", help=tr("stop_session_help"))
+    session_commands.add_parser("logs", help=tr("session_logs_help"))
+    defaults = session_commands.add_parser(
+        "default", help=tr("session_default_help")
+    )
     defaults_subcommands = defaults.add_subparsers(
         dest="default_command", required=True
     )
-    defaults_subcommands.add_parser("show")
-    set_default = defaults_subcommands.add_parser("set")
+    defaults_subcommands.add_parser("show", help=tr("show_default_end_time_help"))
+    set_default = defaults_subcommands.add_parser(
+        "set",
+        help=tr("set_default_end_time_help"),
+        description=tr("set_default_end_time_description"),
+    )
     set_default.add_argument("time", metavar="HH:MM")
-    defaults_subcommands.add_parser("reset")
+    defaults_subcommands.add_parser("reset", help=tr("reset_default_end_time_help"))
 
     players = commands.add_parser(
         "players", help=tr("list_players_and_their_identifiers")
@@ -147,9 +185,13 @@ def build_parser(language=None):
     players_commands = players.add_subparsers(
         dest="players_command", required=True
     )
-    players_commands.add_parser("list")
-    players_commands.add_parser("xuids")
-    player_mode = players_commands.add_parser("set-mode")
+    players_commands.add_parser("list", help=tr("list_online_players_help"))
+    players_commands.add_parser("xuids", help=tr("find_player_ids_help"))
+    player_mode = players_commands.add_parser(
+        "set-mode",
+        help=tr("set_online_players_mode_help"),
+        description=tr("set_online_players_mode_description"),
+    )
     player_mode.add_argument(
         "mode",
         choices=(
@@ -166,13 +208,27 @@ def build_parser(language=None):
     access_commands = access.add_subparsers(
         dest="access_command", required=True
     )
-    for name in ("preview", "sync", "show", "enable", "reload"):
-        access_commands.add_parser(name)
-    disable = access_commands.add_parser("disable")
-    disable.add_argument("--confirm", action="store_true")
-    remove = access_commands.add_parser("remove")
-    remove.add_argument("name")
-    access_commands.add_parser("edit")
+    for name, message in (
+        ("preview", "preview_access_help"),
+        ("sync", "sync_access_help"),
+        ("show", "show_access_help"),
+        ("enable", "enable_access_help"),
+        ("reload", "reload_access_help"),
+    ):
+        access_commands.add_parser(name, help=tr(message))
+    disable = access_commands.add_parser(
+        "disable", help=tr("temporarily_open_access_help")
+    )
+    disable.add_argument(
+        "--confirm", action="store_true", help=tr("confirm_open_access_help")
+    )
+    remove = access_commands.add_parser(
+        "remove", help=tr("remove_allowed_player_help")
+    )
+    remove.add_argument(
+        "name", metavar="NAME", help=tr("player_name_to_remove_help")
+    )
+    access_commands.add_parser("edit", help=tr("edit_access_file_help"))
 
     settings = commands.add_parser(
         "settings", help=tr("view_or_change_game_rules")
@@ -180,8 +236,12 @@ def build_parser(language=None):
     settings_commands = settings.add_subparsers(
         dest="settings_command", required=True
     )
-    settings_commands.add_parser("show")
-    set_setting = settings_commands.add_parser("set")
+    settings_commands.add_parser("show", help=tr("show_game_settings_help"))
+    set_setting = settings_commands.add_parser(
+        "set",
+        help=tr("change_game_setting_help"),
+        description=tr("change_game_setting_description"),
+    )
     set_setting.add_argument(
         "name",
         choices=(
@@ -193,10 +253,15 @@ def build_parser(language=None):
             "gamemode",
             "finish-time",
         ),
+        help=tr("show_game_setting_name_help"),
     )
-    set_setting.add_argument("value", nargs="?")
-    settings_commands.add_parser("reset")
-    settings_commands.add_parser("apply")
+    set_setting.add_argument(
+        "value",
+        nargs="?",
+        help=tr("show_game_setting_value_help"),
+    )
+    settings_commands.add_parser("reset", help=tr("reset_game_settings_help"))
+    settings_commands.add_parser("apply", help=tr("apply_game_settings_help"))
 
     backup = commands.add_parser(
         "backup", help=tr("create_list_or_restore_a_backup")
@@ -204,11 +269,17 @@ def build_parser(language=None):
     backup_commands = backup.add_subparsers(
         dest="backup_command", required=True
     )
-    backup_commands.add_parser("create")
-    backup_commands.add_parser("list")
-    restore = backup_commands.add_parser("restore")
-    restore.add_argument("archive", type=Path)
-    restore.add_argument("--confirm", action="store_true")
+    backup_commands.add_parser("create", help=tr("create_backup_help"))
+    backup_commands.add_parser("list", help=tr("list_backups_help"))
+    restore = backup_commands.add_parser(
+        "restore", help=tr("restore_backup_help")
+    )
+    restore.add_argument(
+        "archive", type=Path, metavar="ARCHIVE", help=tr("backup_archive_help")
+    )
+    restore.add_argument(
+        "--confirm", action="store_true", help=tr("confirm_restore_help")
+    )
 
     update = commands.add_parser("update", help=tr("update_the_bedrock_server"))
     update.add_argument(
@@ -315,6 +386,7 @@ def invoke(root, action, **values):
                 if action not in (
                     "setup",
                     "help",
+                    "doctor",
                     "session-default",
                     "session-default-show",
                     "session-default-reset",

@@ -104,7 +104,7 @@ def current_language():
     return _language
 
 
-def tr(message, **values):
+def tr(message, /, **values):
     """Return the translated text for a message key and format it if needed."""
     if _language is None:
         set_language(default_language())

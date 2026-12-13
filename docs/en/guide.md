@@ -8,6 +8,8 @@ The Mac stores the world. Players use Minecraft Bedrock on iOS or Windows 10/11,
 
 ## Start and choose a finishing time
 
+For an everyday game, use the `session` commands: they schedule the end and back up the world when stopping. Avoid `server stop` to end a family game; it stops the server without an automatic backup.
+
 ```sh
 bedrock-family session start
 ```
@@ -18,7 +20,7 @@ The server starts using the usual finishing time. Save that time once with:
 bedrock-family session default set 20:30
 ```
 
-Without a custom setting, it is 19:00. For an exception today:
+Without a custom setting, it is 19:00. A time that has passed is refused: choose a future time with `--until`, or use an easy-to-remember duration:
 
 ```sh
 bedrock-family session start --until 21:00
@@ -72,6 +74,8 @@ If a server is already running, the CLI asks before restarting it. In a non-inte
 Changing the usual time does not move an active timer. Cancel it, then schedule again to move it.
 
 Keep the Mac awake and Docker open. You may close Terminal, not your macOS login session. After a restart, the server may come back without a finishing time: check and reschedule. A failure can prevent reminders or backups.
+
+`server start` starts without scheduling an end; `server stop` stops without backing up. These direct controls are mainly for maintenance. For a family game, prefer `session start`, `session status` and `session stop`.
 
 ## Change the game rules
 
@@ -153,6 +157,8 @@ bedrock-family backup restore "backups/your-backup-name.tar.gz" --confirm
 The current world is kept separately. Current settings and admission permissions stay in place. Check the builds before deleting the retained folder.
 
 ## Edit the player list manually
+
+This is an advanced procedure. To add or remove a player, prefer the `access` commands above; they avoid editing the JSON file by hand.
 
 Before stopping the server, note names and account numbers with `bedrock-family players xuids`. If a number is missing, ask the player to leave and rejoin, then check messages again. This number is called a XUID.
 

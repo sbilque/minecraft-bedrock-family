@@ -17,7 +17,7 @@ from unittest import mock
 PACKAGE = Path(__file__).resolve().parents[1]
 REAL_ENV = dict(os.environ)
 sys.path.insert(0, str(PACKAGE))
-from bedrock_family import i18n
+from bedrock_family import cli, i18n
 from bedrock_family import manage as m
 
 
@@ -341,6 +341,92 @@ class LocalTests(unittest.TestCase):
         self.assertNotIn("LEVEL_NAME", cfg)
         self.assertEqual(cfg["OTHER"], "keep")
         self.assertEqual(m.compose_env(True)["BEDROCK_VERSION"], "LATEST")
+
+    def test_doctor_reports_failed_checks_and_next_steps(self):
+        os.environ["DOCKER_AUTH_CONFIG"] = "private-value"
+        results = [
+            subprocess.CompletedProcess([], 0, "Docker version 27\n", ""),
+            subprocess.CompletedProcess(
+                [], 1, "", "Docker daemon is not responding\n"
+            ),
+            subprocess.CompletedProcess(
+                [], 0, "Docker Compose version v2.30\n", ""
+            ),
+            subprocess.CompletedProcess([], 0, "Python 3.13\n", ""),
+        ]
+        output = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["bedrock-family", "doctor"]),
+            mock.patch.object(m, "raw", side_effect=results),
+            contextlib.redirect_stdout(output),
+            self.assertRaisesRegex(
+                RuntimeError, "Certaines vérifications nécessitent une action"
+            ),
+        ):
+            m.main()
+        text = output.getvalue()
+        self.assertIn("Moteur Docker Desktop : À vérifier", text)
+        self.assertIn("ouvrir Docker Desktop", text)
+        self.assertIn("Vérifications réussies : 3 ; à vérifier : 1.", text)
+        self.assertNotIn("private-value", text)
+
+    def test_doctor_failure_returns_nonzero_without_extra_diagnostics(self):
+        results = [
+            subprocess.CompletedProcess([], 0, "Docker version 27\n", ""),
+            subprocess.CompletedProcess([], 1, "", "Docker daemon unavailable\n"),
+            subprocess.CompletedProcess(
+                [], 0, "Docker Compose version v2.30\n", ""
+            ),
+            subprocess.CompletedProcess([], 0, "Python 3.13\n", ""),
+        ]
+        output = io.StringIO()
+        errors = io.StringIO()
+        with (
+            mock.patch.object(m, "raw", side_effect=results),
+            mock.patch.object(m, "diagnostic") as diagnostic,
+            contextlib.redirect_stdout(output),
+            contextlib.redirect_stderr(errors),
+        ):
+            result = cli.main(
+                ["--language", "fr", "-C", str(self.root), "doctor"]
+            )
+        self.assertEqual(result, 1)
+        self.assertIn(
+            "Vérifications réussies : 3 ; à vérifier : 1.",
+            output.getvalue(),
+        )
+        self.assertIn(
+            "Certaines vérifications nécessitent une action",
+            errors.getvalue(),
+        )
+        diagnostic.assert_not_called()
+
+    def test_session_status_uses_plain_language_and_local_time(self):
+        m.atomic(
+            m.state_path(),
+            {
+                "status": "scheduled",
+                "deadline": "2030-01-02T20:30:00+00:00",
+                "pid": os.getpid(),
+            },
+        )
+        expected = dt.datetime.fromisoformat(
+            "2030-01-02T20:30:00+00:00"
+        ).astimezone().strftime("%Y-%m-%d %H:%M")
+        output = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["bedrock-family", "session-status"]),
+            contextlib.redirect_stdout(output),
+        ):
+            m.main()
+        self.assertIn(
+            "État : Partie en cours ; fin automatique programmée",
+            output.getvalue(),
+        )
+        self.assertIn(
+            f"{expected} (heure du Mac)",
+            output.getvalue(),
+        )
 
     def test_compose_port_reads_published_tcp_port(self):
         (self.root / "compose.yaml").write_text(
@@ -1005,6 +1091,12 @@ class FakeCliTests(unittest.TestCase):
             "Afficher la version du programme et quitter.",
             result.stdout,
         )
+        result = self.cli("access", "--help")
+        self.assertIn("sans modifier les", result.stdout)
+        result = self.cli("backup", "restore", "--help")
+        self.assertIn("Obligatoire", result.stdout)
+        result = self.cli("server", "stop", "--help")
+        self.assertIn("sans sauvegarde automatique", result.stdout)
         result = self.cli("--language", "en", "--help")
         self.assertIn(
             "Show program's version number and exit.",
