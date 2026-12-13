@@ -113,6 +113,8 @@ BACKUPS
     Open the backup folder.
 
 MAINTENANCE
+  bedrock-family status
+    Quick view: server, game timer, world and player address.
   bedrock-family init [FOLDER]
     Create or adopt a server folder without overwriting existing files.
   bedrock-family setup [--accept-eula] [--ip ADDRESS]
@@ -125,7 +127,7 @@ MAINTENANCE
     Back up and update using the saved version choice.
   bedrock-family update --server
     Back up and download the latest Bedrock server.
-  bedrock-family version-pin
+  bedrock-family version pin
     Keep the downloaded version on future starts.
   bedrock-family version pull
     Download only the Docker image.

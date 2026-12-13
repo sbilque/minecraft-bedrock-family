@@ -113,6 +113,8 @@ SAUVEGARDES
     Ouvrir le dossier des sauvegardes.
 
 ENTRETIEN
+  bedrock-family status
+    Vue rapide : serveur, fin de partie, monde et adresse des joueurs.
   bedrock-family init [DOSSIER]
     Créer ou adopter un dossier de serveur sans écraser les fichiers présents.
   bedrock-family setup [--accept-eula] [--ip ADRESSE]
@@ -125,7 +127,7 @@ ENTRETIEN
     Sauvegarder et mettre à jour selon le choix de version enregistré.
   bedrock-family update --server
     Sauvegarder et télécharger le dernier serveur Bedrock.
-  bedrock-family version-pin
+  bedrock-family version pin
     Garder la version téléchargée aux prochains démarrages.
   bedrock-family version pull
     Télécharger uniquement l'image Docker.

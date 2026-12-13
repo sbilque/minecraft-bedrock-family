@@ -35,6 +35,13 @@ def translate_argparse(message):
     return tr(ARGPARSE_MESSAGE_KEYS.get(message, message))
 
 
+def contextual_hint(message):
+    """Return a localized next-step hint for a known error message."""
+    if message == tr("server_is_stopped_run_bedrock_family_server_start"):
+        return tr("run_bedrock_family_server_start")
+    return None
+
+
 def build_parser(language=None):
     """Build the CLI parser for the requested interface language."""
     language = set_language(language or default_language())
@@ -85,6 +92,7 @@ def build_parser(language=None):
 
     commands.add_parser("doctor", help=tr("check_docker_and_the_environment"))
     commands.add_parser("check", help=tr("validate_the_server_configuration"))
+    commands.add_parser("status", help=tr("quick_status_help"))
 
     server = commands.add_parser(
         "server", help=tr("direct_server_controls_help")
@@ -457,10 +465,14 @@ def execute(args, parser):
     if args.command == "doctor":
         invoke(root, "doctor")
         return root
+    if args.command == "status":
+        invoke(root, "status-overview")
+        return root
     if not (root / "compose.yaml").is_file():
         raise RuntimeError(
             tr(
-                "no_server_found_in_this_folder_initialize_it_with_bedrock_family_init"
+                "no_server_found_with_command",
+                command="bedrock-family init " + str(root),
             )
         )
 
@@ -664,4 +676,7 @@ def main(argv=None):
         subprocess.TimeoutExpired,
     ) as exc:
         print(tr("error_message", message=str(exc)), file=sys.stderr)
+        hint = contextual_hint(str(exc))
+        if hint:
+            print(hint, file=sys.stderr)
         return 1

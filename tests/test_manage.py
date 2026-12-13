@@ -91,6 +91,35 @@ class LocalTests(unittest.TestCase):
         )
         (self.root / "compose.yaml").write_text("services: {}\n")
 
+    def test_status_without_server_suggests_init_without_checking_docker(self):
+        output = io.StringIO()
+        with (
+            mock.patch.object(m.shutil, "which") as which,
+            mock.patch.object(m, "running") as running,
+            contextlib.redirect_stdout(output),
+        ):
+            m.status_overview()
+        which.assert_not_called()
+        running.assert_not_called()
+        self.assertIn(
+            "bedrock-family init " + str(self.root), output.getvalue()
+        )
+
+    def test_status_reports_docker_errors_instead_of_claiming_stopped(self):
+        self.seed()
+        output = io.StringIO()
+        with (
+            mock.patch.object(m.shutil, "which", return_value="/usr/bin/docker"),
+            mock.patch.object(
+                m, "running", side_effect=RuntimeError("Docker daemon unavailable")
+            ),
+            contextlib.redirect_stdout(output),
+        ):
+            m.status_overview()
+        text = output.getvalue()
+        self.assertIn("Docker daemon unavailable", text)
+        self.assertNotIn("arrêté", text)
+
     def test_boolean(self):
         for value in ["on", "oui", "TRUE", "1", "activé"]:
             self.assertTrue(m.boolean(value))
@@ -1087,6 +1116,7 @@ class FakeCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("bedrock-family", result.stdout)
         self.assertIn("world", result.stdout)
+        self.assertIn("status", result.stdout)
         self.assertIn(
             "Afficher la version du programme et quitter.",
             result.stdout,

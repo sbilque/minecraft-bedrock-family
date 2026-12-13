@@ -160,8 +160,6 @@
   "configuration_is_ready_cheats_are_enabled_by_default_disabling_achievements_run_bedrock_family_check_then_bedrock_family_server_start": "Configuration is ready. Cheats are enabled by default, disabling achievements. Run bedrock-family check, then bedrock-family server start.",
   "unknown_command_run_bedrock_family_help": "Unknown command. Run bedrock-family --help.",
   "usual_end_time_time_already_scheduled_games_are_unchanged": "Usual end time: {time}. Already scheduled games are unchanged.",
-  "status_status": "Status: {status}",
-  "scheduled_shutdown_deadline": "Scheduled shutdown: {deadline}",
   "no_status": "none",
   "no_deadline": "none",
   "warning_schedule_monitoring_is_inactive_schedule_the_game_again": "WARNING: schedule monitoring is inactive. Schedule the game again.",
@@ -216,9 +214,6 @@
   "interface_kind_named": "{interface} interface",
   "data_backup_folder_prefix": "data-backup-before-restore-",
   "invalid_allow_list_users_entry_in_the_overlay": "Invalid ALLOW_LIST_USERS entry in compose.allowlist.json.",
-  "language_not_supported": "Language not supported: {language}",
-  "invalid_language_catalog": "Invalid language catalog: {language}",
-  "language_catalog_must_map_texts_to_texts": "The language catalog must map texts to texts: {language}",
   "show_version_number_and_exit": "Show program's version number and exit.",
   "direct_server_controls_help": "Direct server controls; stopping this way does not automatically back up.",
   "timed_family_game_help": "Recommended for family games: schedule an end time and automatic backup.",
@@ -295,5 +290,13 @@
   "send_server_console_command_help": "Send an advanced command directly to the game server.",
   "world_name_help": "Exact name of the world.",
   "player_name_to_remove_help": "Player name or XUID to remove.",
-  "doctor_found_issues": "One or more checks need attention; follow the next steps above."
+  "doctor_found_issues": "One or more checks need attention; follow the next steps above.",
+  "quick_status_help": "Show server, game timer, world and player address at a glance.",
+  "status_overview_heading": "Overview for {root}:",
+  "status_server_running": "running",
+  "status_server_stopped": "not running",
+  "doctor_disk_check": "Free disk space",
+  "doctor_disk_free_gib": "{gib} GiB free",
+  "doctor_disk_low_space_warning": "WARNING: less than 5 GiB free. The world and backups need space; remove old backups or free disk space.",
+  "no_server_found_with_command": "No server found in this folder. Initialize it with: {command}"
 }

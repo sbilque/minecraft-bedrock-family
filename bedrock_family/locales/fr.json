@@ -160,8 +160,6 @@
   "configuration_is_ready_cheats_are_enabled_by_default_disabling_achievements_run_bedrock_family_check_then_bedrock_family_server_start": "Configuration prete. Attention : triche activee par defaut, succes du monde desactives. Lancer bedrock-family check puis bedrock-family server start.",
   "unknown_command_run_bedrock_family_help": "Commande inconnue. Utiliser bedrock-family --help.",
   "usual_end_time_time_already_scheduled_games_are_unchanged": "Heure habituelle : {time}. Les parties deja programmees ne changent pas.",
-  "status_status": "Etat : {status}",
-  "scheduled_shutdown_deadline": "Fermeture prevue : {deadline}",
   "no_status": "aucun",
   "no_deadline": "aucune",
   "warning_schedule_monitoring_is_inactive_schedule_the_game_again": "ATTENTION : surveillance inactive. Reprogrammer la partie.",
@@ -216,9 +214,6 @@
   "interface_kind_named": "interface {interface}",
   "data_backup_folder_prefix": "data-avant-restauration-",
   "invalid_allow_list_users_entry_in_the_overlay": "Entrée ALLOW_LIST_USERS invalide dans compose.allowlist.json.",
-  "language_not_supported": "Langue non prise en charge : {language}",
-  "invalid_language_catalog": "Catalogue de langue invalide : {language}",
-  "language_catalog_must_map_texts_to_texts": "Le catalogue de langue doit associer des textes à des textes : {language}",
   "show_version_number_and_exit": "Afficher la version du programme et quitter.",
   "direct_server_controls_help": "Commandes directes du serveur ; l’arrêt ainsi demandé ne crée pas de sauvegarde automatique.",
   "timed_family_game_help": "Recommandé pour les parties en famille : programmer la fin et la sauvegarde automatique.",
@@ -295,5 +290,13 @@
   "send_server_console_command_help": "Envoyer une commande avancée directement au serveur de jeu.",
   "world_name_help": "Nom exact du monde.",
   "player_name_to_remove_help": "Nom du joueur ou XUID à retirer.",
-  "doctor_found_issues": "Certaines vérifications nécessitent une action ; suivez les étapes indiquées ci-dessus."
+  "doctor_found_issues": "Certaines vérifications nécessitent une action ; suivez les étapes indiquées ci-dessus.",
+  "quick_status_help": "Afficher en un coup d’œil le serveur, la fin de partie, le monde et l’adresse des joueurs.",
+  "status_overview_heading": "État de {root} :",
+  "status_server_running": "en fonctionnement",
+  "status_server_stopped": "arrêté",
+  "doctor_disk_check": "Espace disque libre",
+  "doctor_disk_free_gib": "{gib} Go libres",
+  "doctor_disk_low_space_warning": "ATTENTION : moins de 5 Go libres. Le monde et les sauvegardes ont besoin d’espace ; supprimer d’anciennes sauvegardes ou libérer de l’espace.",
+  "no_server_found_with_command": "Aucun serveur dans ce dossier. Initialiser avec : {command}"
 }

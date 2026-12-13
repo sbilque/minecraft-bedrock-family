@@ -74,13 +74,13 @@ def set_language(language):
     global _language, _messages
     languages = available_languages()
     if language not in languages:
-        raise ValueError(tr("language_not_supported", language=language))
+        raise ValueError(tr("unsupported_language_language", language=language))
     resource = files("bedrock_family").joinpath("locales", language + ".json")
     try:
         messages = json.loads(resource.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise RuntimeError(
-            tr("invalid_language_catalog", language=language)
+            tr("invalid_language_catalog_language", language=language)
         ) from exc
     if not isinstance(messages, dict) or any(
         not isinstance(key, str) or not isinstance(value, str)
@@ -88,7 +88,7 @@ def set_language(language):
     ):
         raise RuntimeError(
             tr(
-                "language_catalog_must_map_texts_to_texts",
+                "language_catalog_values_must_all_be_strings_language",
                 language=language,
             )
         )

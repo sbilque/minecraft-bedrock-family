@@ -71,6 +71,7 @@ PUBLIC_ACTIONS = (
     "down",
     "restart",
     "status",
+    "status-overview",
     "logs",
     "logs-once",
     "console",
@@ -806,6 +807,19 @@ def doctor():
                 say("doctor_check_detail", detail=detail)
             say(action)
     say("doctor_summary", passed=passed, failed=failed)
+    try:
+        usage = shutil.disk_usage(str(ROOT))
+    except OSError:
+        usage = None
+    if usage is not None:
+        free_gib = usage.free / (1024 ** 3)
+        say(
+            "doctor_check_result",
+            check=tr("doctor_disk_check"),
+            result=tr("doctor_disk_free_gib", gib=f"{free_gib:.1f}"),
+        )
+        if free_gib < 5:
+            say("doctor_disk_low_space_warning")
     if failed:
         raise RuntimeError(tr("doctor_found_issues"))
 
@@ -1556,6 +1570,74 @@ def setup():
     )
 
 
+def status_overview():
+    """Print one quick view: server state, session, world and address."""
+    say("status_overview_heading", root=ROOT)
+    if not (ROOT / "compose.yaml").is_file():
+        say(
+            "no_server_found_with_command",
+            command="bedrock-family init " + str(ROOT),
+        )
+        return
+    docker_up = shutil.which("docker") is not None
+    if docker_up:
+        try:
+            server_running = bool(running())
+        except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+            say(
+                "doctor_check_result",
+                check=tr("docker_engine_check"),
+                result=tr("check_needs_attention"),
+            )
+            say("doctor_check_detail", detail=str(exc))
+        else:
+            say(
+                "doctor_check_result",
+                check=tr("docker_engine_check"),
+                result=(
+                    tr("status_server_running")
+                    if server_running
+                    else tr("status_server_stopped")
+                ),
+            )
+    else:
+        say(
+            "doctor_check_result",
+            check=tr("docker_engine_check"),
+            result=tr("check_needs_attention"),
+        )
+        say("install_and_open_docker_desktop")
+    s = state()
+    status = s.get("status")
+    say("status_status", status=tr(SESSION_STATUS_MESSAGES.get(
+        status, "session_state_unknown"
+    )))
+    if status in ("starting", "scheduled", "stopping") and s.get("deadline"):
+        try:
+            target = dt.datetime.fromisoformat(s["deadline"])
+        except ValueError:
+            pass
+        else:
+            say(
+                "scheduled_shutdown_deadline",
+                deadline=target.astimezone().strftime("%Y-%m-%d %H:%M"),
+            )
+    if (ROOT / ".env").exists():
+        with contextlib.suppress(RuntimeError):
+            cfg = env_read()
+            if cfg.get("LAN_IP"):
+                say(
+                    "players_connect_at_address",
+                    ip=ipv4(cfg["LAN_IP"]),
+                    port=compose_port(),
+                )
+            say("default_world_name", name=cfg.get("LEVEL_NAME") or "Famille")
+    else:
+        say(
+            "initialize_the_folder_with_bedrock_family_init_then_configure_it_with_bedrock_family_setup"
+        )
+
+
 def main():
     action = sys.argv[1] if len(sys.argv) > 1 else "help"
     if action == "_session-worker":
@@ -1694,6 +1776,9 @@ def main():
     if action == "docker-start":
         docker_start()
         return
+    if action == "status-overview":
+        status_overview()
+        return
     config_check()
     docker_start()
     if action in ("check", "config"):
@@ -1781,246 +1866,6 @@ def main():
             access(action[len("allowlist-") :])
         else:
             raise RuntimeError(tr("unknown_command_in_the_service"))
-
-
-def validate_game_settings(value):
-    """Validate and normalize the stored game configuration."""
-    return validate_game(value)
-
-
-def load_settings():
-    """Return the effective family settings with validated game values."""
-    return settings()
-
-
-def list_worlds():
-    """Display the worlds known to the project and the active default world."""
-    return worlds()
-
-
-def set_default_world():
-    """Set the default world for future startups from the environment."""
-    return world_default()
-
-
-def update_family_settings(stop_at=None, game=None):
-    """Persist stop-at and game settings without clobbering untouched values."""
-    return update_settings(stop_at=stop_at, game=game)
-
-
-def read_env_file():
-    """Return variables stored in the project environment file."""
-    return env_read()
-
-
-def write_env_values(values):
-    """Update selected environment variables without deleting unrelated values."""
-    return env_update(values)
-
-
-def validate_local_ipv4(value):
-    """Validate a local IPv4 address and return it in canonical form."""
-    return ipv4(value)
-
-
-def detect_local_ipv4_candidates():
-    """List candidate IPv4 addresses for the local host and their network type."""
-    return ipv4_candidates()
-
-
-def choose_lan_ip(configured):
-    """Choose the local IPv4 address to expose to players or validate input."""
-    return select_lan_ip(configured)
-
-
-def check_server_configuration():
-    """Validate the project environment and required configuration values."""
-    return config_check()
-
-
-def build_game_overlay(cfg):
-    """Build the compose overlay used to enforce in-game rules."""
-    return game_overlay(cfg)
-
-
-def write_game_overlay():
-    """Persist the runtime overlay used for game settings in Docker."""
-    return ensure_game_overlay()
-
-
-def build_compose_env(latest=False):
-    """Create the environment used for docker compose commands."""
-    return compose_env(latest=latest)
-
-
-def build_compose_arguments():
-    """Assemble the base docker compose command line for the project root."""
-    return dcargs()
-
-
-def run_compose_command(args, echo=False, timeout=240, latest=False):
-    """Execute a docker compose command against the active project."""
-    return dc(args, echo=echo, timeout=timeout, latest=latest)
-
-
-def is_docker_available():
-    """Return True when Docker is reachable and usable on this machine."""
-    return docker_reachable()
-
-
-def ensure_docker_running():
-    """Ensure Docker Desktop is running before executing project commands."""
-    return docker_start()
-
-
-def show_docker_diagnostics():
-    """Print recent project logs and runtime diagnostics for the project."""
-    return diagnostic()
-
-
-def is_container_running():
-    """Return True when the Bedrock container is currently active."""
-    return running()
-
-
-def utc_timestamp():
-    """Return the current UTC timestamp in ISO-8601 format."""
-    return stamp()
-
-
-def read_container_logs(cid, since=None):
-    """Read the container logs and include an optional time filter."""
-    return logs(cid, since=since)
-
-
-def clean_log_line(line):
-    """Strip ANSI escape sequences and Docker timestamps from a log line."""
-    return clean(line)
-
-
-def parse_online_players(text):
-    """Parse the current online player list reported by the game server."""
-    return parse_online(text)
-
-
-def send_in_game_command(command, cid=None, reload=False):
-    """Send a command to the running game container and report the result."""
-    return send(command, cid=cid, reload=reload)
-
-
-def apply_server_rules():
-    """Apply the configured gameplay rules by sending server commands."""
-    return apply_game_rules()
-
-
-def wait_for_server_ready():
-    """Wait until the server reports readiness before continuing."""
-    return wait_ready()
-
-
-def start_server(latest=False):
-    """Start the Bedrock server and wait until it is ready."""
-    return up(latest=latest)
-
-
-def stop_server():
-    """Stop the running Bedrock server and refuse a cold stop while it remains active."""
-    return stop()
-
-
-def list_connected_players():
-    """List players currently connected to the running game server."""
-    return connected()
-
-
-def validate_allowlist_entries(entries):
-    """Validate allowlist entries and normalize their structure."""
-    return validate_entries(entries)
-
-
-def merge_allowlist_entries(entries):
-    """Merge duplicate allowlist entries by player name or XUID."""
-    return merge_entries(entries)
-
-
-def manage_allowlist(action):
-    """Synchronize the local and runtime allowlist state for the server."""
-    return access(action)
-
-
-def validate_backup_member(info):
-    """Reject unsafe archive members before adding them to a backup."""
-    return archive_filter(info)
-
-
-def create_backup(restart=True, already_stopped=False):
-    """Create a backup of the current project state."""
-    return backup(restart=restart, already_stopped=already_stopped)
-
-
-def validate_backup_members(tar):
-    """Ensure the archive contains only safe members before restoration."""
-    return safe_members(tar)
-
-
-def restore_backup():
-    """Restore a verified archive into the project root and resume the server."""
-    return restore()
-
-
-def compute_deadline(value, now=None):
-    """Compute the next scheduled shutdown time while enforcing a future value."""
-    return deadline(value, now=now)
-
-
-def session_state_path():
-    """Return the path used to persist the session state file."""
-    return state_path()
-
-
-def load_session_state():
-    """Return the persisted session metadata from disk."""
-    return state()
-
-
-def is_process_alive(pid):
-    """Return True if the process still exists for the given PID."""
-    return alive(pid)
-
-
-def cancel_scheduled_session(quiet=False):
-    """Cancel the active scheduled shutdown if the state allows it."""
-    return cancel_session(quiet=quiet)
-
-
-def schedule_session():
-    """Schedule the automatic shutdown for the configured end-of-game time."""
-    return start_session()
-
-
-def announce_message(text):
-    """Send a message to the running game server and log any failure."""
-    return notice(text)
-
-
-def session_worker_loop(token):
-    """Drive scheduled shutdown warnings and the final backup workflow."""
-    return session_worker(token)
-
-
-def print_game_settings(cfg):
-    """Print the current in-game settings and caveats for the user."""
-    return show_game(cfg)
-
-
-def handle_game_action(action):
-    """Apply a game setting change or reload the active configuration."""
-    return game_action(action)
-
-
-def initialize_server_setup():
-    """Initialize the project root with the default configuration and directories."""
-    return setup()
 
 
 if __name__ == "__main__":
