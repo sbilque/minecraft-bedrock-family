@@ -1,5 +1,6 @@
 """Runtime translations for the command-line interface."""
 
+import contextlib
 import json
 import os
 from importlib.resources import files
@@ -17,7 +18,11 @@ def available_languages():
         if entry.is_file() and entry.name.endswith(".json")
     )
     if not languages:
-        raise RuntimeError("Aucun catalogue de langue n’est installé.")
+        with contextlib.suppress(Exception):
+            set_language("en")
+        raise RuntimeError(
+            tr("no_language_catalog_is_installed")
+        )
     return languages
 
 
@@ -74,21 +79,23 @@ def set_language(language):
     global _language, _messages
     languages = available_languages()
     if language not in languages:
-        raise ValueError("Langue non prise en charge : " + language)
+        raise ValueError(tr("language_not_supported", language=language))
     resource = files("bedrock_family").joinpath("locales", language + ".json")
     try:
         messages = json.loads(resource.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise RuntimeError(
-            "Catalogue de langue invalide : " + language
+            tr("invalid_language_catalog", language=language)
         ) from exc
     if not isinstance(messages, dict) or any(
         not isinstance(key, str) or not isinstance(value, str)
         for key, value in messages.items()
     ):
         raise RuntimeError(
-            "Le catalogue de langue doit associer des textes à des textes : "
-            + language
+            tr(
+                "language_catalog_must_map_texts_to_texts",
+                language=language,
+            )
         )
     _language = language
     _messages = messages

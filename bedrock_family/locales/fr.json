@@ -203,5 +203,21 @@
   "could_not_read_the_messages": "Lecture des messages impossible.",
   "file_not_found_and_run_a_first_time": "Fichier introuvable : configurez le serveur ou démarrez une première fois.",
   "read_the_minecraft_terms_then_add_eula_true_if_you_agree": "Lisez les conditions Minecraft puis ajoutez EULA=TRUE si vous les acceptez.",
-  "unknown_command_in_the_service": "Commande inconnue."
+  "unknown_command_in_the_service": "Commande inconnue.",
+  "players_connect_at_address": "Les joueurs se connectent avec Minecraft Bedrock sur {ip} port {port}.",
+  "about_seconds_remaining": "environ {seconds} secondes",
+  "15_minutes": "15 minutes",
+  "5_minutes": "5 minutes",
+  "1_minute": "1 minute",
+  "30_seconds": "30 secondes",
+  "interface_kind_vpn": "VPN",
+  "interface_kind_virtual": "interface virtuelle",
+  "interface_kind_ethernet_or_wifi": "Ethernet ou Wi-Fi",
+  "interface_kind_named": "interface {interface}",
+  "data_backup_folder_prefix": "data-avant-restauration-",
+  "invalid_allow_list_users_entry_in_the_overlay": "Entree ALLOW_LIST_USERS invalide dans compose.allowlist.json.",
+  "no_language_catalog_is_installed": "Aucun catalogue de langue n’est installé.",
+  "language_not_supported": "Langue non prise en charge : {language}",
+  "invalid_language_catalog": "Catalogue de langue invalide : {language}",
+  "language_catalog_must_map_texts_to_texts": "Le catalogue de langue doit associer des textes à des textes : {language}"
 }

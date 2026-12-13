@@ -43,10 +43,10 @@ GAME_DEFAULTS = {
     "gamemode": "survival",
 }
 STEPS = [
-    (900, "15 minutes"),
-    (300, "5 minutes"),
-    (60, "1 minute"),
-    (30, "30 secondes"),
+    (900, "15_minutes"),
+    (300, "5_minutes"),
+    (60, "1_minute"),
+    (30, "30_seconds"),
 ]
 ACTIVE = ("starting", "scheduled", "stopping")
 PUBLIC_ACTIONS = (
@@ -215,7 +215,7 @@ def lock(name, wait=False):
             fcntl.flock(handle, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
         except BlockingIOError as exc:
             raise RuntimeError(
-                "Une autre operation est en cours. Attendre sa fin."
+                tr("another_operation_is_in_progress_wait_for_it_to_finish")
             ) from exc
         try:
             yield
@@ -573,15 +573,15 @@ def ipv4_candidates():
                 kind = types.get(interface)
                 if not kind:
                     if interface.startswith("utun"):
-                        kind = "VPN"
+                        kind = tr("interface_kind_vpn")
                     elif interface.startswith(("bridge", "vmnet", "vmenet")):
-                        kind = "interface virtuelle"
+                        kind = tr("interface_kind_virtual")
                     elif interface.startswith("awdl"):
                         kind = "Apple Wireless Direct Link"
                     elif interface.startswith("en"):
-                        kind = "Ethernet ou Wi-Fi"
+                        kind = tr("interface_kind_ethernet_or_wifi")
                     else:
-                        kind = "interface " + interface
+                        kind = tr("interface_kind_named", interface=interface)
                 candidates.append(
                     {"ip": str(ip), "interface": interface, "type": kind}
                 )
@@ -657,6 +657,19 @@ def compose_env(latest=False):
     if latest:
         env["BEDROCK_VERSION"] = "LATEST"
     return env
+
+
+def compose_port():
+    """Return the Minecraft port published in compose.yaml, or the default."""
+    path = ROOT / "compose.yaml"
+    if not path.is_file():
+        return "19132"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return "19132"
+    match = re.search(r":(\d+)(?:-\d+)?:19132/udp", text)
+    return match.group(1) if match else "19132"
 
 
 def dcargs():
@@ -884,6 +897,14 @@ def up(latest=False):
     dc(["up", "-d", "bedrock"], True, latest=latest)
     wait_ready()
     say("server_is_ready")
+    cfg = env_read()
+    if cfg.get("LAN_IP"):
+        with contextlib.suppress(RuntimeError):
+            say(
+                "players_connect_at_address",
+                ip=ipv4(cfg["LAN_IP"]),
+                port=compose_port(),
+            )
 
 
 def stop():
@@ -994,7 +1015,7 @@ def access(action):
                 continue
             name, sep, xuid = value.strip().rpartition(":")
             if not sep:
-                raise RuntimeError("ALLOW_LIST_USERS invalide.")
+                raise RuntimeError(tr("invalid_allow_list_users_entry_in_the_overlay"))
             configured.append({"name": name, "xuid": xuid})
     entries = merge_entries(configured + validate_entries(load(path, [])))
     if action == "show":
@@ -1149,7 +1170,7 @@ def restore():
         stop()
         if (ROOT / "data").exists():
             backup_dir = ROOT / (
-                "data-avant-restauration-"
+                tr("data_backup_folder_prefix")
                 + dt.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
             )
             (ROOT / "data").rename(backup_dir)
@@ -1317,11 +1338,11 @@ def session_worker(token):
             due = [n for n in pending if actual <= n]
             if due and actual > 0:
                 n = min(due)
-                label = pending[n]
+                label = tr(pending[n])
                 for x in due:
                     del pending[x]
                 if abs(actual - n) > 10:
-                    label = "environ " + str(max(1, int(actual))) + " secondes"
+                    label = tr("about_seconds_remaining", seconds=max(1, int(actual)))
                 notice(
                     "finish_the_game_in_ellipsis",
                     label=label,
@@ -1427,7 +1448,7 @@ def game_action(action):
             )
             return
         elif action != "game-apply":
-            raise RuntimeError("Reglage inconnu.")
+            raise RuntimeError(tr("unknown_setting"))
         update_settings(game=cfg)
         ensure_game_overlay()
         show_game(cfg)
@@ -1468,7 +1489,7 @@ def main():
         session_worker(sys.argv[2])
         return
     if action not in PUBLIC_ACTIONS:
-        raise RuntimeError("Commande inconnue. Utiliser bedrock-family --help.")
+        raise RuntimeError(tr("unknown_command_run_bedrock_family_help"))
     if action == "help":
         language = current_language()
         say(
@@ -1630,7 +1651,7 @@ def main():
         value = os.getenv("CMD", "").strip()
         if not value:
             raise RuntimeError(
-                'Exemple : bedrock-family server console "say Bonjour".'
+                tr("example_bedrock_family_server_console_say_hello")
             )
         send(value)
         return

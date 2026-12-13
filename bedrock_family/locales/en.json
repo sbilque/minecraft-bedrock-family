@@ -203,5 +203,21 @@
   "could_not_read_the_messages": "Could not read the logs.",
   "file_not_found_and_run_a_first_time": "File not found; configure the server or start it once first.",
   "read_the_minecraft_terms_then_add_eula_true_if_you_agree": "Read the Minecraft terms, then add EULA=TRUE if you accept them.",
-  "unknown_command_in_the_service": "Unknown command."
+  "unknown_command_in_the_service": "Unknown command.",
+  "players_connect_at_address": "Players connect with Minecraft Bedrock at {ip} port {port}.",
+  "about_seconds_remaining": "about {seconds} seconds",
+  "15_minutes": "15 minutes",
+  "5_minutes": "5 minutes",
+  "1_minute": "1 minute",
+  "30_seconds": "30 seconds",
+  "interface_kind_vpn": "VPN",
+  "interface_kind_virtual": "virtual interface",
+  "interface_kind_ethernet_or_wifi": "Ethernet or Wi-Fi",
+  "interface_kind_named": "{interface} interface",
+  "data_backup_folder_prefix": "data-backup-before-restore-",
+  "invalid_allow_list_users_entry_in_the_overlay": "Invalid ALLOW_LIST_USERS entry in compose.allowlist.json.",
+  "no_language_catalog_is_installed": "No language catalog is installed.",
+  "language_not_supported": "Language not supported: {language}",
+  "invalid_language_catalog": "Invalid language catalog: {language}",
+  "language_catalog_must_map_texts_to_texts": "The language catalog must map texts to texts: {language}"
 }

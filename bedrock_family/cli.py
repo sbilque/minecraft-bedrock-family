@@ -324,6 +324,18 @@ def invoke(root, action, **values):
                     os.environ[key] = value
 
 
+def world_address(root):
+    """Return the connection address hint shown after configuration."""
+    with contextlib.suppress(Exception):
+        cfg = manage.env_read()
+        return tr(
+            "players_connect_at_address",
+            ip=manage.ipv4(cfg.get("LAN_IP", "")),
+            port=manage.compose_port(),
+        )
+    return None
+
+
 def create_world(root, name, assume_yes):
     """Create a new world directory and start the server when needed."""
     if (
@@ -382,6 +394,9 @@ def execute(args, parser):
                 )
             confirm("explicitly_accept_the_minecraft_terms", False)
         invoke(root, "setup", EULA="TRUE", LAN_IP=args.ip or "")
+        address = world_address(root)
+        if address:
+            print(address)
     elif args.command == "check":
         invoke(root, "check")
     elif args.command == "server":
