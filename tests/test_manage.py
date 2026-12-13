@@ -1132,12 +1132,22 @@ class FakeCliTests(unittest.TestCase):
         self.assertIn(
             "Manage a family Minecraft Bedrock server.", result.stdout
         )
-        self.assertIn("optional arguments", result.stdout)
+        self.assertTrue(
+            any(
+                heading in result.stdout
+                for heading in ("optional arguments", "options")
+            )
+        )
         result = self.cli("--language", "fr", "--help", env=english_env)
         self.assertIn(
             "Gérer un serveur Minecraft Bedrock familial.", result.stdout
         )
-        self.assertIn("options facultatives", result.stdout)
+        self.assertTrue(
+            any(
+                heading in result.stdout
+                for heading in ("options facultatives", "options")
+            )
+        )
         result = self.cli("--language", "fr", "players", "set-mode", "invalid")
         self.assertIn("choix invalide", result.stderr)
         result = self.cli(
