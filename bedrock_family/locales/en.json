@@ -216,8 +216,8 @@
   "interface_kind_named": "{interface} interface",
   "data_backup_folder_prefix": "data-backup-before-restore-",
   "invalid_allow_list_users_entry_in_the_overlay": "Invalid ALLOW_LIST_USERS entry in compose.allowlist.json.",
-  "no_language_catalog_is_installed": "No language catalog is installed.",
   "language_not_supported": "Language not supported: {language}",
   "invalid_language_catalog": "Invalid language catalog: {language}",
-  "language_catalog_must_map_texts_to_texts": "The language catalog must map texts to texts: {language}"
+  "language_catalog_must_map_texts_to_texts": "The language catalog must map texts to texts: {language}",
+  "show_version_number_and_exit": "Show program's version number and exit."
 }

@@ -668,7 +668,7 @@ def compose_port():
         text = path.read_text(encoding="utf-8")
     except OSError:
         return "19132"
-    match = re.search(r":(\d+)(?:-\d+)?:19132/udp", text)
+    match = re.search(r":(\d+):19132/tcp", text)
     return match.group(1) if match else "19132"
 
 

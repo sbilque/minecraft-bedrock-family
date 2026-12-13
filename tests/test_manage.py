@@ -22,6 +22,16 @@ from bedrock_family import manage as m
 
 
 class LanguageTests(unittest.TestCase):
+    def test_missing_catalogs_raise_a_clear_error(self):
+        directory = types.SimpleNamespace(iterdir=lambda: ())
+        package = types.SimpleNamespace(joinpath=lambda *_: directory)
+        patch = mock.patch.object(i18n, "files", return_value=package)
+        error = self.assertRaisesRegex(
+            RuntimeError, "^No language catalogs are installed\\.$"
+        )
+        with patch, error:
+            i18n.available_languages()
+
     def test_locale_detection_normalizes_region_and_encoding(self):
         self.assertEqual(i18n.default_language({"LC_ALL": "fr_CA.UTF-8"}), "fr")
         self.assertEqual(
@@ -331,6 +341,14 @@ class LocalTests(unittest.TestCase):
         self.assertNotIn("LEVEL_NAME", cfg)
         self.assertEqual(cfg["OTHER"], "keep")
         self.assertEqual(m.compose_env(True)["BEDROCK_VERSION"], "LATEST")
+
+    def test_compose_port_reads_published_tcp_port(self):
+        (self.root / "compose.yaml").write_text(
+            'services:\n  bedrock:\n    ports:\n'
+            '      - "19140-19155:19140-19155/udp"\n'
+            '      - "192.168.1.50:19133:19132/tcp"\n'
+        )
+        self.assertEqual(m.compose_port(), "19133")
 
     def test_worlds_lists_existing_worlds_and_marks_default(self):
         self.seed()
@@ -983,9 +1001,38 @@ class FakeCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("bedrock-family", result.stdout)
         self.assertIn("world", result.stdout)
+        self.assertIn(
+            "Afficher la version du programme et quitter.",
+            result.stdout,
+        )
+        result = self.cli("--language", "en", "--help")
+        self.assertIn(
+            "Show program's version number and exit.",
+            result.stdout,
+        )
         result = self.cli("--version")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("0.1.0", result.stdout)
+
+    def test_setup_address_uses_selected_project_directory(self):
+        other_root = self.root.parent / "other-server"
+        other_root.mkdir()
+        (other_root / ".env").write_text("LAN_IP=192.168.1.99\n")
+        (other_root / "compose.yaml").write_text(
+            'services:\n  bedrock:\n    ports:\n      - "19132:19132/tcp"\n'
+        )
+        result = self.cli(
+            "-C",
+            str(self.root),
+            "setup",
+            "--accept-eula",
+            "--ip",
+            "192.168.1.50",
+            env=dict(self.env, BEDROCK_FAMILY_HOME=str(other_root)),
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("192.168.1.50 port 19132", result.stdout)
+        self.assertNotIn("192.168.1.99", result.stdout)
 
     def test_help_and_messages_follow_selected_language(self):
         english_env = dict(self.env, BEDROCK_FAMILY_LANGUAGE="en")

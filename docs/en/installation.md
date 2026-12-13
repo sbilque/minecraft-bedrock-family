@@ -31,11 +31,11 @@ docker compose version
 
 ## 2. Install the CLI and prepare a server folder
 
-The published package is not on PyPI yet, so install the CLI from a copy of this repository. Choose uv or pip.
+The package is not on PyPI yet, so install the CLI from the [GitHub repository](https://github.com/sbilque/minecraft-bedrock-family). On the repository page, choose **Code > Download ZIP**, then extract the archive. In Terminal, change to the extracted folder (for example, `cd ~/Downloads/minecraft-bedrock-family-main`; the folder name may vary with the downloaded branch). Then choose uv or pip.
 
 **With uv**
 
-`uv` installs CLI apps into its own tool environment, so a source install needs a small isolated environment first. Run these commands inside the folder where you checked out the source:
+`uv` installs CLI apps into its own tool environment, so a source install needs a small isolated environment first. Run these commands from the source folder:
 
 ```sh
 uv venv
@@ -43,7 +43,7 @@ source .venv/bin/activate
 uv pip install .
 ```
 
-`uv pip install .` builds an isolated install from the source in this folder. It uses the same local project whether it came from a download or a clone. After that, initialize the folder that will hold the world, settings and backups:
+`uv pip install .` installs the project from this folder. After that, initialize the folder that will hold the world, settings and backups:
 
 ```sh
 bedrock-family init ~/MinecraftFamily

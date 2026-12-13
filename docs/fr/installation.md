@@ -31,11 +31,11 @@ docker compose version
 
 ## 2. Installer le CLI et préparer le dossier serveur
 
-Le paquet n'est pas encore publié sur PyPI ; installez donc le CLI à partir d'une copie de ce dépôt. Choisissez uv ou pip.
+Le paquet n'est pas encore publié sur PyPI ; installez donc le CLI à partir des sources du [dépôt GitHub](https://github.com/sbilque/minecraft-bedrock-family). Sur la page du dépôt, choisissez **Code > Download ZIP**, puis décompressez l'archive. Dans Terminal, placez-vous dans le dossier extrait (par exemple `cd ~/Downloads/minecraft-bedrock-family-main` ; le nom peut varier selon la branche téléchargée). Choisissez ensuite uv ou pip.
 
 **Avec uv**
 
-`uv` installe les applications CLI dans son propre environnement d'outils ; une installation à partir des sources nécessite donc d'abord un petit environnement isolé. Exécutez ces commandes dans le dossier où vous avez récupéré les sources :
+`uv` installe les applications CLI dans son propre environnement d'outils ; une installation à partir des sources nécessite donc d'abord un petit environnement isolé. Exécutez ces commandes depuis le dossier des sources :
 
 ```sh
 uv venv
@@ -43,7 +43,7 @@ source .venv/bin/activate
 uv pip install .
 ```
 
-`uv pip install .` construit une installation isolée depuis les sources de ce dossier. Elle utilise le même projet local qu'il provienne d'un téléchargement ou d'un clone. Puis initialisez le dossier qui contiendra le monde, les réglages et les sauvegardes :
+`uv pip install .` installe le projet depuis ce dossier. Puis initialisez le dossier qui contiendra le monde, les réglages et les sauvegardes :
 
 ```sh
 bedrock-family init ~/MinecraftFamille
@@ -80,7 +80,7 @@ Pour adopter un dossier existant, utilisez son chemin avec `-C` et ne le déplac
 
 ## 3. Détecter l'adresse du Mac et démarrer
 
-Lisez les [conditions Minecraft](https://www.minecraft.net/eula). En lançant `bedrock-family setup --accept-eula`, vous confirmez les accepter. Le CLI détecte l'adresse IPv4 du Mac. Si plusieurs connexions sont disponibles, il affichera leur type (par exemple Wi-Fi ou Ethernet) et vous demandé laquelle les joueurs utiliseront. Connectez les appareils des joueurs au même réseau que cette connexion. Si possible, demande à la box de toujours donner la même adresse au Mac.
+Lisez les [conditions Minecraft](https://www.minecraft.net/eula). En lançant `bedrock-family setup --accept-eula`, vous confirmez les accepter. Le CLI détecte l'adresse IPv4 du Mac. Si plusieurs connexions sont disponibles, il affiche leur type (par exemple Wi-Fi ou Ethernet) et vous demande laquelle les joueurs utiliseront. Connectez les appareils des joueurs au même réseau. Si possible, demandez à votre box de toujours attribuer la même adresse au Mac.
 
 Vous pouvez aussi fournir directement une adresse connue : `bedrock-family setup --accept-eula --ip 192.168.1.50`. Cette valeur remplace la détection.
 

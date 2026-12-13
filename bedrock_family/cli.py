@@ -57,7 +57,12 @@ def build_parser(language=None):
         metavar="LANG",
         help=tr("select_the_interface_language"),
     )
-    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=__version__,
+        help=tr("show_version_number_and_exit"),
+    )
     commands = parser.add_subparsers(dest="command")
 
     commands.add_parser("help", help=tr("show_cli_help"))
@@ -326,14 +331,16 @@ def invoke(root, action, **values):
 
 def world_address(root):
     """Return the connection address hint shown after configuration."""
-    with contextlib.suppress(Exception):
+    with project_context(root):
         cfg = manage.env_read()
+        ip = cfg.get("LAN_IP")
+        if not ip:
+            return None
         return tr(
             "players_connect_at_address",
-            ip=manage.ipv4(cfg.get("LAN_IP", "")),
+            ip=manage.ipv4(ip),
             port=manage.compose_port(),
         )
-    return None
 
 
 def create_world(root, name, assume_yes):

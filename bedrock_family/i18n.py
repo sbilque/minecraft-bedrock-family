@@ -1,6 +1,5 @@
 """Runtime translations for the command-line interface."""
 
-import contextlib
 import json
 import os
 from importlib.resources import files
@@ -18,11 +17,7 @@ def available_languages():
         if entry.is_file() and entry.name.endswith(".json")
     )
     if not languages:
-        with contextlib.suppress(Exception):
-            set_language("en")
-        raise RuntimeError(
-            tr("no_language_catalog_is_installed")
-        )
+        raise RuntimeError("No language catalogs are installed.")
     return languages
 
 

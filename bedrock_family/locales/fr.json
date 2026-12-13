@@ -44,7 +44,7 @@
   "restoring_replaces_current_builds_add_confirm": "La restauration remplace les constructions actuelles ; ajouter --confirm.",
   "interrupted_server_not_stopped_automatically": "Interrompu. Le serveur n’est pas automatiquement arrêté.",
   "error_message": "ERREUR : {message}",
-  "another_operation_is_in_progress_wait_for_it_to_finish": "Une autre operation est en cours. Attendre sa fin.",
+  "another_operation_is_in_progress_wait_for_it_to_finish": "Une autre opération est en cours. Attendre sa fin.",
   "command_failed": "Commande en echec",
   "choose_value_on_or_value_off": "Choisir VALUE=on ou VALUE=off.",
   "level_easy_peaceful_normal_or_hard": "LEVEL=facile, paisible, normale ou difficile.",
@@ -154,7 +154,7 @@
   "adventure": "aventure",
   "choices_are_saved_they_are_not_live_world_measurements": "Choix memorises, pas une mesure du monde en direct.",
   "command_applies_only_to_online_players_the_default_game_mode_is_unchanged": "Commande pour les joueurs presents uniquement. Le mode par defaut ne change pas.",
-  "unknown_setting": "Reglage inconnu.",
+  "unknown_setting": "Réglage inconnu.",
   "choices_are_ready_for_the_next_bedrock_family_server_start": "Choix prets pour le prochain demarrage avec bedrock-family server start.",
   "read_the_minecraft_terms_then_accept_them_with_bedrock_family_setup_accept_eula": "Lire les conditions Minecraft puis ajouter EULA=TRUE si vous les acceptez.",
   "configuration_is_ready_cheats_are_enabled_by_default_disabling_achievements_run_bedrock_family_check_then_bedrock_family_server_start": "Configuration prete. Attention : triche activee par defaut, succes du monde desactives. Lancer bedrock-family check puis bedrock-family server start.",
@@ -215,9 +215,9 @@
   "interface_kind_ethernet_or_wifi": "Ethernet ou Wi-Fi",
   "interface_kind_named": "interface {interface}",
   "data_backup_folder_prefix": "data-avant-restauration-",
-  "invalid_allow_list_users_entry_in_the_overlay": "Entree ALLOW_LIST_USERS invalide dans compose.allowlist.json.",
-  "no_language_catalog_is_installed": "Aucun catalogue de langue n’est installé.",
+  "invalid_allow_list_users_entry_in_the_overlay": "Entrée ALLOW_LIST_USERS invalide dans compose.allowlist.json.",
   "language_not_supported": "Langue non prise en charge : {language}",
   "invalid_language_catalog": "Catalogue de langue invalide : {language}",
-  "language_catalog_must_map_texts_to_texts": "Le catalogue de langue doit associer des textes à des textes : {language}"
+  "language_catalog_must_map_texts_to_texts": "Le catalogue de langue doit associer des textes à des textes : {language}",
+  "show_version_number_and_exit": "Afficher la version du programme et quitter."
 }
